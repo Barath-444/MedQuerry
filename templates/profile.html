@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedQuery - My Profile</title>
+    <meta name="description" content="Manage your MedQuery notification settings, email and mobile number.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        if (localStorage.getItem('theme') === 'light') {
+            document.documentElement.classList.add('light-theme');
+        }
+    </script>
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="/" class="logo-brand"><span>Med</span>Query</a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/chat">Assistant</a></li>
+                    <li><a href="/upload">Upload Desk</a></li>
+                    <li><a href="/dashboard">Analytics Console</a></li>
+                    <li><a href="/reports">Reports</a></li>
+                    <li><a href="/profile" class="active">Profile</a></li>
+                    <li><a href="/logout">Logout</a></li>
+                </ul>
+                <div class="nav-right">
+                    <div class="notification-bell" id="notif-bell" title="Notifications">
+                        🔔 <span class="notif-badge" id="notif-count" style="display:none;">0</span>
+                    </div>
+                    <button id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle Theme">
+                        <span class="theme-icon">☀️</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main style="max-width: 750px;">
+        <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem;">My Profile</h1>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">Manage your account settings, notification email and mobile number.</p>
+
+        {% if success_message %}
+        <div class="clay-alert-inline success" style="margin-bottom: 1.5rem;">✅ {{ success_message }}</div>
+        {% endif %}
+        {% if error_message %}
+        <div class="clay-alert-inline error" style="margin-bottom: 1.5rem;">❌ {{ error_message }}</div>
+        {% endif %}
+
+        <!-- Account Info Card -->
+        <section class="dashboard-card" style="margin-bottom: 2rem; padding: 2rem;">
+            <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--accent-teal); margin-bottom: 1.5rem;">👤 Account Information</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                <div>
+                    <span class="clay-label" style="display: block; margin-bottom: 0.4rem;">Username</span>
+                    <div class="profile-readonly-field">{{ user.username }}</div>
+                </div>
+                <div>
+                    <span class="clay-label" style="display: block; margin-bottom: 0.4rem;">Role</span>
+                    <div class="profile-readonly-field">
+                        {% if user.role == 'admin' %}🛡️ Administrator{% else %}🧑‍⚕️ Patient{% endif %}
+                    </div>
+                </div>
+                <div>
+                    <span class="clay-label" style="display: block; margin-bottom: 0.4rem;">Member Since</span>
+                    <div class="profile-readonly-field">{{ user.created_at.strftime('%d %b %Y') if user.created_at else '—' }}</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Notification Settings -->
+        <section class="dashboard-card" style="margin-bottom: 2rem; padding: 2rem;">
+            <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--accent-teal); margin-bottom: 0.5rem;">🔔 Notification Settings</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">Set your email and mobile so MedQuery can send you clinical safety warnings and weekly reports.</p>
+
+            <form method="POST" action="{{ url_for('auth.profile') }}" class="login-form">
+                <div class="form-group">
+                    <label class="clay-label" for="email">Email Address</label>
+                    <input type="email" id="email" name="email" class="clay-input" placeholder="your@email.com" value="{{ user.email or '' }}">
+                </div>
+                <div class="form-group">
+                    <label class="clay-label" for="phone_number">Mobile Number (SMS)</label>
+                    <input type="tel" id="phone_number" name="phone_number" class="clay-input" placeholder="+1 555 000 0000" value="{{ user.phone_number or '' }}">
+                </div>
+                <button type="submit" class="clay-btn login-btn" style="max-width: 220px;">
+                    <span>Save Settings</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- Notification History -->
+        <section class="dashboard-card" style="padding: 2rem;">
+            <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--accent-teal); margin-bottom: 1.5rem;">📬 Notification History</h2>
+            <div id="notif-list" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Loading notifications...</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 MedQuery Healthcare AI. All rights reserved. For clinical reference assistant purposes only.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script>
+        async function loadNotifications() {
+            try {
+                const res = await fetch('/api/notifications');
+                if (!res.ok) return;
+                const data = await res.json();
+                const list = document.getElementById('notif-list');
+                if (data.length === 0) {
+                    list.innerHTML = '<p style="color: var(--text-muted); font-size: 0.9rem;">No notifications yet. Run a drug query to receive clinical alerts.</p>';
+                    return;
+                }
+                list.innerHTML = data.map(n => `
+                    <div class="notif-item ${n.notification_type} ${n.is_read ? 'read' : 'unread'}">
+                        <span class="notif-type-icon">${n.notification_type === 'warning' ? '⚠️' : n.notification_type === 'report' ? '📄' : '💡'}</span>
+                        <div class="notif-body">
+                            <p class="notif-message">${n.message}</p>
+                            <span class="notif-time">${new Date(n.created_at).toLocaleString()}</span>
+                        </div>
+                    </div>
+                `).join('');
+                await fetch('/api/notifications/read', { method: 'POST' });
+            } catch (e) {
+                document.getElementById('notif-list').innerHTML = '<p style="color: var(--text-muted);">Unable to load notifications.</p>';
+            }
+        }
+        loadNotifications();
+    </script>
+</body>
+</html>

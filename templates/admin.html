@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedQuery - Admin Console</title>
+    <meta name="description" content="MedQuery administrator monitoring portal for patient management and clinical rule administration.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        if (localStorage.getItem('theme') === 'light') {
+            document.documentElement.classList.add('light-theme');
+        }
+    </script>
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="/" class="logo-brand"><span>Med</span>Query</a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/chat">Assistant</a></li>
+                    <li><a href="/dashboard">Analytics</a></li>
+                    <li><a href="/admin" class="active">Admin Console</a></li>
+                    <li><a href="/logout">Logout</a></li>
+                </ul>
+                <button id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle Theme">
+                    <span class="theme-icon">☀️</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+            <span style="font-size: 2rem;">🛡️</span>
+            <div>
+                <h1 style="font-size: 2rem; font-weight: 800; line-height: 1.1;">Admin Console</h1>
+                <p style="color: var(--text-secondary); font-size: 0.95rem;">Clinical monitoring & patient management portal</p>
+            </div>
+        </div>
+
+        <!-- Stats Row -->
+        <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem;">
+            <div class="dashboard-card admin-stat-card">
+                <span class="admin-stat-icon">👥</span>
+                <span class="admin-stat-value">{{ total_users }}</span>
+                <span class="admin-stat-label">Registered Users</span>
+            </div>
+            <div class="dashboard-card admin-stat-card">
+                <span class="admin-stat-icon">💬</span>
+                <span class="admin-stat-value">{{ total_logs }}</span>
+                <span class="admin-stat-label">Total Queries</span>
+            </div>
+            <div class="dashboard-card admin-stat-card">
+                <span class="admin-stat-icon">⚗️</span>
+                <span class="admin-stat-value">{{ total_rules }}</span>
+                <span class="admin-stat-label">Drug Safety Rules</span>
+            </div>
+        </section>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+            <!-- Push Notification Panel -->
+            <section class="dashboard-card" style="padding: 1.75rem;">
+                <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--accent-teal); margin-bottom: 1.25rem;">📢 Send Patient Notification</h2>
+                <form id="notify-form">
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label class="clay-label">Target</label>
+                        <select name="user_id" id="notify-target" class="clay-input" style="border-radius: 10px !important;">
+                            <option value="all">All Patients</option>
+                            {% for u in all_users %}
+                            {% if u.role != 'admin' %}
+                            <option value="{{ u.id }}">{{ u.username }} {% if u.email %}({{ u.email }}){% endif %}</option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label class="clay-label">Type</label>
+                        <select name="notification_type" id="notify-type" class="clay-input" style="border-radius: 10px !important;">
+                            <option value="tip">💡 Health Tip</option>
+                            <option value="warning">⚠️ Clinical Warning</option>
+                            <option value="report">📄 Report</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1.25rem;">
+                        <label class="clay-label">Message</label>
+                        <textarea id="notify-message" name="message" class="clay-input" rows="3" placeholder="Enter notification message..." style="resize: vertical; border-radius: 12px !important;"></textarea>
+                    </div>
+                    <button type="submit" class="clay-btn login-btn" style="width: 100%;">
+                        <span>Send Notification</span>
+                        <span>📤</span>
+                    </button>
+                    <p id="notify-feedback" style="font-size: 0.85rem; margin-top: 0.75rem; color: var(--accent-teal); display: none;"></p>
+                </form>
+            </section>
+
+            <!-- Add Drug Rule Panel -->
+            <section class="dashboard-card" style="padding: 1.75rem;">
+                <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--accent-teal); margin-bottom: 1.25rem;">⚗️ Add Clinical Safety Rule</h2>
+                <form id="rule-form">
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label class="clay-label">Drug A</label>
+                        <input type="text" id="drug-a" name="drug_a" class="clay-input" placeholder="e.g. Warfarin">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label class="clay-label">Drug B</label>
+                        <input type="text" id="drug-b" name="drug_b" class="clay-input" placeholder="e.g. Aspirin">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label class="clay-label">Severity</label>
+                        <select name="severity" id="drug-severity" class="clay-input" style="border-radius: 10px !important;">
+                            <option value="Low">Low</option>
+                            <option value="Moderate" selected>Moderate</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1.25rem;">
+                        <label class="clay-label">Description</label>
+                        <textarea id="drug-desc" name="description" class="clay-input" rows="2" placeholder="Describe the interaction..." style="resize: vertical; border-radius: 12px !important;"></textarea>
+                    </div>
+                    <button type="submit" class="clay-btn login-btn" style="width: 100%;">
+                        <span>Add Rule</span>
+                        <span>➕</span>
+                    </button>
+                    <p id="rule-feedback" style="font-size: 0.85rem; margin-top: 0.75rem; color: var(--accent-teal); display: none;"></p>
+                </form>
+            </section>
+        </div>
+
+        <!-- Registered Users -->
+        <section class="dashboard-card" style="margin-bottom: 2rem; overflow-x: auto;">
+            <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--accent-teal); padding: 1.25rem 1.5rem 1rem; border-bottom: 1px solid var(--border-color);">👥 Registered Users</h2>
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; font-weight: 700; border-bottom: 1px solid var(--border-color);">
+                        <th style="padding: 0.9rem 1.5rem;">Username</th>
+                        <th style="padding: 0.9rem 1.5rem;">Email</th>
+                        <th style="padding: 0.9rem 1.5rem;">Mobile</th>
+                        <th style="padding: 0.9rem 1.5rem;">Role</th>
+                        <th style="padding: 0.9rem 1.5rem;">Joined</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in all_users %}
+                    <tr style="border-bottom: 1px solid var(--border-color); transition: background 0.2s;" onmouseover="this.style.background='var(--bg-tertiary)'" onmouseout="this.style.background=''">
+                        <td style="padding: 0.9rem 1.5rem; font-weight: 600;">{{ u.username }}</td>
+                        <td style="padding: 0.9rem 1.5rem; color: var(--text-secondary);">{{ u.email or '—' }}</td>
+                        <td style="padding: 0.9rem 1.5rem; color: var(--text-secondary);">{{ u.phone_number or '—' }}</td>
+                        <td style="padding: 0.9rem 1.5rem;">
+                            <span class="role-badge {{ u.role }}">{% if u.role == 'admin' %}🛡️ Admin{% else %}🧑‍⚕️ Patient{% endif %}</span>
+                        </td>
+                        <td style="padding: 0.9rem 1.5rem; color: var(--text-muted); font-size: 0.85rem;">{{ u.created_at[:10] if u.created_at else '—' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" style="padding: 2rem; text-align: center; color: var(--text-muted);">No users found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Recent Queries -->
+        <section class="dashboard-card" style="overflow-x: auto;">
+            <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--accent-teal); padding: 1.25rem 1.5rem 1rem; border-bottom: 1px solid var(--border-color);">📋 Recent Patient Queries</h2>
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; font-weight: 700; border-bottom: 1px solid var(--border-color);">
+                        <th style="padding: 0.9rem 1.5rem;">Time</th>
+                        <th style="padding: 0.9rem 1.5rem;">Session</th>
+                        <th style="padding: 0.9rem 1.5rem;">Query</th>
+                        <th style="padding: 0.9rem 1.5rem;">Severity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in recent_logs %}
+                    <tr style="border-bottom: 1px solid var(--border-color);">
+                        <td style="padding: 0.9rem 1.5rem; color: var(--text-muted); font-size: 0.8rem; white-space: nowrap;">{{ log.created_at[:16] if log.created_at else '—' }}</td>
+                        <td style="padding: 0.9rem 1.5rem; color: var(--text-secondary); font-size: 0.85rem;">{{ log.session_id or '—' }}</td>
+                        <td style="padding: 0.9rem 1.5rem; max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ log.user_query }}</td>
+                        <td style="padding: 0.9rem 1.5rem;">
+                            <span class="severity-pill {{ log.severity_level }}">{{ log.severity_level | capitalize }}</span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" style="padding: 2rem; text-align: center; color: var(--text-muted);">No queries logged yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 MedQuery Healthcare AI. All rights reserved. Administrator Portal.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script>
+        document.getElementById('notify-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const feedback = document.getElementById('notify-feedback');
+            const payload = {
+                user_id: document.getElementById('notify-target').value,
+                message: document.getElementById('notify-message').value,
+                notification_type: document.getElementById('notify-type').value
+            };
+            try {
+                const res = await fetch('/api/admin/notify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                feedback.textContent = data.message || data.error;
+                feedback.style.color = res.ok ? 'var(--accent-teal)' : 'var(--warning-major)';
+                feedback.style.display = 'block';
+                if (res.ok) document.getElementById('notify-message').value = '';
+            } catch(err) {
+                feedback.textContent = 'Request failed: ' + err.message;
+                feedback.style.display = 'block';
+            }
+        });
+
+        document.getElementById('rule-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const feedback = document.getElementById('rule-feedback');
+            const payload = {
+                drug_a: document.getElementById('drug-a').value,
+                drug_b: document.getElementById('drug-b').value,
+                severity: document.getElementById('drug-severity').value,
+                description: document.getElementById('drug-desc').value
+            };
+            try {
+                const res = await fetch('/api/admin/rules', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                feedback.textContent = data.message || data.error;
+                feedback.style.color = res.ok ? 'var(--accent-teal)' : 'var(--warning-major)';
+                feedback.style.display = 'block';
+                if (res.ok) { e.target.reset(); }
+            } catch(err) {
+                feedback.textContent = 'Request failed: ' + err.message;
+                feedback.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

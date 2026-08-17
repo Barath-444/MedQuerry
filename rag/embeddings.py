@@ -5,6 +5,7 @@ Wraps SentenceTransformer pipelines for semantic vector transformations with moc
 """
 
 import os
+from config import settings
 
 class EmbeddingService:
     """
@@ -20,7 +21,7 @@ class EmbeddingService:
         """
         if cls._model is None:
             # Default model name matches .env configurations
-            model_name = os.getenv('EMBEDDING_MODEL_NAME', 'all-MiniLM-L6-v2')
+            model_name = settings.EMBEDDING_MODEL_NAME
             try:
                 from sentence_transformers import SentenceTransformer
                 print(f"Initializing SentenceTransformer model: {model_name}")
@@ -49,7 +50,7 @@ class EmbeddingService:
         # Safe mock fallback if library is not installed
         if model == 'mock_service':
             # Generate deterministic list of dimensions (384 size)
-            mock_dim_size = 384
+            mock_dim_size = settings.EMBEDDING_DIMENSION
             return [[float((i + hash(txt) % 100) / 1000.0) for i in range(mock_dim_size)] for txt in texts]
 
         try:

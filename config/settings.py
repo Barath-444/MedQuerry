@@ -26,9 +26,16 @@ class Config:
     # Turn off overhead modifications tracker
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    # AI / LLM Configurations
-    GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '')
-    EMBEDDING_MODEL_NAME = os.getenv('EMBEDDING_MODEL_NAME', 'all-MiniLM-L6-v2')
+    # AI / LLM Configurations (Standardized for Gemini)
+    LLM_PROVIDER = os.getenv('LLM_PROVIDER', 'gemini')
+    LLM_API_KEY = os.getenv('LLM_API_KEY', '')
+    LLM_MODEL = os.getenv('LLM_MODEL', 'gemini-1.5-pro')
+    EMBEDDING_MODEL = os.getenv('EMBEDDING_MODEL', 'text-embedding-004')
+    
+    # Token-based chunking and retrieval settings
+    CHUNK_SIZE = int(os.getenv('CHUNK_SIZE', 1000))
+    CHUNK_OVERLAP = int(os.getenv('CHUNK_OVERLAP', 200))
+    TOP_K = int(os.getenv('TOP_K', 3))
 
     # Storage Paths
     CHROMA_PERSIST_DIR = os.getenv('CHROMA_PERSIST_DIR', 'chroma_db')
@@ -44,4 +51,4 @@ def get_settings():
     """
     Factory function to retrieve settings instance configuration.
     """
-    return Config
+    return Config()

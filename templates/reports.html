@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedQuery - My Health Report</title>
+    <meta name="description" content="View your MedQuery weekly and monthly clinical drug query audit report.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        if (localStorage.getItem('theme') === 'light') {
+            document.documentElement.classList.add('light-theme');
+        }
+    </script>
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="/" class="logo-brand"><span>Med</span>Query</a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/chat">Assistant</a></li>
+                    <li><a href="/dashboard">Analytics</a></li>
+                    <li><a href="/reports" class="active">Reports</a></li>
+                    <li><a href="/profile">Profile</a></li>
+                    <li><a href="/logout">Logout</a></li>
+                </ul>
+                <div class="nav-right">
+                    <div class="notification-bell" id="notif-bell" title="Notifications">
+                        🔔 <span class="notif-badge" id="notif-count" style="display:none;">0</span>
+                    </div>
+                    <button id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle Theme">
+                        <span class="theme-icon">☀️</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 style="font-size: 2rem; font-weight: 800;">📄 Health Report</h1>
+                <p style="color: var(--text-secondary);">Clinical audit summary — last <strong>{{ period }}</strong> days</p>
+            </div>
+            <div style="display: flex; gap: 0.75rem; align-items: center;">
+                <a href="/reports?days=7" class="btn-primary" style="text-decoration: none; background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); box-shadow: none; {% if period == 7 %}border-color: var(--accent-teal);{% endif %}">Weekly</a>
+                <a href="/reports?days=30" class="btn-primary" style="text-decoration: none; background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); box-shadow: none; {% if period == 30 %}border-color: var(--accent-teal);{% endif %}">Monthly</a>
+                <button onclick="window.print()" class="btn-primary">🖨️ Print</button>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+            <div class="dashboard-card" style="text-align: center; padding: 2rem 1.5rem;">
+                <span style="font-size: 2.5rem; display: block; margin-bottom: 0.5rem;">💬</span>
+                <span style="font-size: 2.5rem; font-weight: 800; color: var(--text-primary); display: block;">{{ report.total_queries }}</span>
+                <span style="color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; font-weight: 600;">Total Queries</span>
+            </div>
+            <div class="dashboard-card" style="text-align: center; padding: 2rem 1.5rem;">
+                <span style="font-size: 2.5rem; display: block; margin-bottom: 0.5rem;">⚠️</span>
+                <span style="font-size: 2.5rem; font-weight: 800; color: var(--warning-major); display: block;">{{ report.total_warnings }}</span>
+                <span style="color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; font-weight: 600;">Drug Warnings Found</span>
+            </div>
+            <div class="dashboard-card" style="text-align: center; padding: 2rem 1.5rem;">
+                <span style="font-size: 2.5rem; display: block; margin-bottom: 0.5rem;">🔴</span>
+                <span style="font-size: 2.5rem; font-weight: 800; color: var(--warning-major); display: block;">{{ report.severity_counts.major }}</span>
+                <span style="color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; font-weight: 600;">Major Severity</span>
+            </div>
+            <div class="dashboard-card" style="text-align: center; padding: 2rem 1.5rem;">
+                <span style="font-size: 2.5rem; display: block; margin-bottom: 0.5rem;">🟠</span>
+                <span style="font-size: 2.5rem; font-weight: 800; color: var(--warning-moderate); display: block;">{{ report.severity_counts.moderate }}</span>
+                <span style="color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; font-weight: 600;">Moderate Severity</span>
+            </div>
+        </section>
+
+        <!-- Log Table -->
+        <section class="dashboard-card" style="overflow-x: auto; margin-bottom: 2rem;">
+            <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--accent-teal);">📋 Query Log (Last {{ period }} Days)</h2>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">Generated: {{ report.generated_at }}</span>
+            </div>
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; font-weight: 700; border-bottom: 1px solid var(--border-color);">
+                        <th style="padding: 0.9rem 1.5rem;">#</th>
+                        <th style="padding: 0.9rem 1.5rem;">Date</th>
+                        <th style="padding: 0.9rem 1.5rem;">Query</th>
+                        <th style="padding: 0.9rem 1.5rem;">Interaction</th>
+                        <th style="padding: 0.9rem 1.5rem;">Severity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in report.logs %}
+                    <tr style="border-bottom: 1px solid var(--border-color);">
+                        <td style="padding: 0.9rem 1.5rem; color: var(--text-muted);">{{ loop.index }}</td>
+                        <td style="padding: 0.9rem 1.5rem; color: var(--text-muted); font-size: 0.85rem; white-space: nowrap;">{{ log.created_at[:10] if log.created_at else '—' }}</td>
+                        <td style="padding: 0.9rem 1.5rem; max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ log.user_query }}">{{ log.user_query }}</td>
+                        <td style="padding: 0.9rem 1.5rem;">
+                            {% if log.has_interaction_warnings %}<span style="color: var(--warning-major); font-weight: 600;">⚠️ Yes</span>{% else %}<span style="color: var(--accent-teal);">✅ Safe</span>{% endif %}
+                        </td>
+                        <td style="padding: 0.9rem 1.5rem;">
+                            <span class="severity-pill {{ log.severity_level }}">{{ log.severity_level | capitalize }}</span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" style="padding: 2rem; text-align: center; color: var(--text-muted);">No queries found in the selected period.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Health Tips Section -->
+        <section class="dashboard-card" style="padding: 2rem;">
+            <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--accent-teal); margin-bottom: 1.25rem;">💡 Clinical Health Tips</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+                <div class="health-tip-card">
+                    <span class="tip-icon">💊</span>
+                    <h3>Always cross-check drug combinations</h3>
+                    <p>Before taking multiple medications, always verify interactions with your pharmacist or MedQuery's assistant.</p>
+                </div>
+                <div class="health-tip-card">
+                    <span class="tip-icon">🩺</span>
+                    <h3>Consult your physician for major warnings</h3>
+                    <p>MedQuery flags potential hazards, but clinical decisions should always be reviewed by a licensed healthcare professional.</p>
+                </div>
+                <div class="health-tip-card">
+                    <span class="tip-icon">📋</span>
+                    <h3>Keep an updated medication list</h3>
+                    <p>Maintain an up-to-date record of all medications, supplements, and vitamins you are currently taking.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 MedQuery Healthcare AI. For clinical reference assistant purposes only. Always consult a licensed physician.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script>
+        // Load notification bell count
+        async function loadNotifCount() {
+            try {
+                const res = await fetch('/api/notifications');
+                if (!res.ok) return;
+                const data = await res.json();
+                const unread = data.filter(n => !n.is_read).length;
+                const badge = document.getElementById('notif-count');
+                if (unread > 0) {
+                    badge.textContent = unread;
+                    badge.style.display = 'inline-flex';
+                }
+            } catch(e) {}
+        }
+        document.getElementById('notif-bell').addEventListener('click', () => { window.location.href = '/profile'; });
+        loadNotifCount();
+
+        // Read query param for days
+        const urlParams = new URLSearchParams(window.location.search);
+        if (!urlParams.has('days')) {
+            // Default is 30 already from server
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedQuery - Create Account</title>
+    <meta name="description" content="Sign up for a MedQuery patient portal account to access AI drug interaction assistance.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        if (localStorage.getItem('theme') === 'light') {
+            document.documentElement.classList.add('light-theme');
+        }
+    </script>
+</head>
+<body class="login-body">
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+    <div class="bg-shape shape-3"></div>
+
+    <div class="login-wrapper" style="max-width: 520px;">
+        <div class="clay-card login-card">
+            <div class="login-header">
+                <div class="logo-container">
+                    <span class="logo-icon">🩺</span>
+                    <span class="logo-brand"><span>Med</span>Query</span>
+                </div>
+                <button id="theme-toggle-btn" class="theme-toggle-btn login-theme-btn" aria-label="Toggle Theme">
+                    <span class="theme-icon">☀️</span>
+                </button>
+            </div>
+
+            <h2 class="login-title">Create Account</h2>
+            <p class="login-subtitle">Join MedQuery and get personalised clinical safety alerts</p>
+
+            {% if error %}
+            <div class="clay-alert warning">
+                <span class="alert-icon">⚠️</span>
+                <span class="alert-text">{{ error }}</span>
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('auth.signup') }}" class="login-form">
+                <div class="signup-grid">
+                    <div class="form-group">
+                        <label class="clay-label" for="username">Username *</label>
+                        <input type="text" id="username" name="username" class="clay-input" placeholder="Choose a username..." required autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="clay-label" for="password">Password *</label>
+                        <input type="password" id="password" name="password" class="clay-input" placeholder="Choose a password..." required>
+                    </div>
+                    <div class="form-group">
+                        <label class="clay-label" for="email">Email (for alerts)</label>
+                        <input type="email" id="email" name="email" class="clay-input" placeholder="your@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="clay-label" for="phone_number">Mobile Number (for SMS)</label>
+                        <input type="tel" id="phone_number" name="phone_number" class="clay-input" placeholder="+1 555 000 0000">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 0.5rem;">
+                    <label class="clay-label">Account Role</label>
+                    <div class="role-selector">
+                        <label class="role-option">
+                            <input type="radio" name="role" value="patient" checked>
+                            <span class="role-chip">🧑‍⚕️ Patient</span>
+                        </label>
+                        <label class="role-option">
+                            <input type="radio" name="role" value="admin">
+                            <span class="role-chip">🛡️ Admin</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="clay-btn login-btn" style="margin-top: 1rem;">
+                    <span>Create Account</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+            </form>
+
+            <div style="text-align: center; margin-top: 1.25rem;">
+                <span style="font-size: 0.9rem; color: var(--text-muted);">Already have an account?</span>
+                <a href="{{ url_for('auth.login') }}" style="color: var(--accent-teal); font-weight: 600; text-decoration: none; margin-left: 0.4rem;">Sign In</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+</html>

@@ -21,11 +21,20 @@
                     <li><a href="/" class="active">Home</a></li>
                     <li><a href="/chat">Assistant</a></li>
                     <li><a href="/upload">Upload Desk</a></li>
-                    <li><a href="/dashboard">Analytics Console</a></li>
+                    <li><a href="/dashboard">Analytics</a></li>
+                    <li><a href="/reports">Reports</a></li>
+                    <li><a href="/profile">Profile</a></li>
+                    <li id="admin-link" style="display:none;"><a href="/admin">Admin</a></li>
+                    <li><a href="/logout">Logout</a></li>
                 </ul>
-                <button id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle Theme">
-                    <span class="theme-icon">☀️</span>
-                </button>
+                <div class="nav-right">
+                    <div class="notification-bell" id="notif-bell" title="View Notifications">
+                        🔔 <span class="notif-badge" id="notif-count" style="display:none;">0</span>
+                    </div>
+                    <button id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle Theme">
+                        <span class="theme-icon">☀️</span>
+                    </button>
+                </div>
             </nav>
         </div>
     </header>
@@ -39,7 +48,7 @@
             <p style="font-size: 1.25rem; color: var(--text-secondary); max-width: 800px; margin: 0 auto 2.5rem auto;">
                 Securely upload medical reference files, scan drug combinations, and cross-reference safety rules in real-time using local embeddings and semantic intelligence.
             </p>
-            <div style="display: flex; gap: 1rem; justify-content: center;">
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
                 <a href="/chat" class="btn-primary" style="text-decoration: none; font-size: 1.1rem; padding: 0.9rem 2rem;">
                     Launch Assistant
                 </a>
@@ -49,8 +58,24 @@
             </div>
         </section>
 
+        <!-- Recommended Questions -->
+        <section class="dashboard-card" style="margin-bottom: 2.5rem; padding: 2rem;">
+            <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--accent-teal); margin-bottom: 0.5rem;">💡 Recommended Queries</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.25rem;">Click any suggestion to open it instantly in the Chat Assistant.</p>
+            <div class="rec-chips-grid" id="rec-chips">
+                <a href="/chat?q=What+are+the+interactions+between+Aspirin+and+Warfarin%3F" class="rec-chip">⚗️ Aspirin + Warfarin interactions?</a>
+                <a href="/chat?q=Is+it+safe+to+take+Metformin+with+Alcohol%3F" class="rec-chip">🍷 Metformin + Alcohol safety?</a>
+                <a href="/chat?q=Can+I+take+Ibuprofen+and+Paracetamol+together%3F" class="rec-chip">💊 Ibuprofen + Paracetamol together?</a>
+                <a href="/chat?q=What+are+side+effects+of+Lisinopril%3F" class="rec-chip">🫀 Side effects of Lisinopril?</a>
+                <a href="/chat?q=Can+Sertraline+be+combined+with+Tramadol%3F" class="rec-chip">🧠 Sertraline + Tramadol risks?</a>
+                <a href="/chat?q=What+foods+should+I+avoid+while+taking+Warfarin%3F" class="rec-chip">🥗 Foods to avoid with Warfarin?</a>
+                <a href="/chat?q=Is+Amoxicillin+safe+during+pregnancy%3F" class="rec-chip">🤰 Amoxicillin during pregnancy?</a>
+                <a href="/chat?q=What+is+the+interaction+between+Atorvastatin+and+Amlodipine%3F" class="rec-chip">💉 Atorvastatin + Amlodipine?</a>
+            </div>
+        </section>
+
         <!-- Feature Portal Cards Grid -->
-        <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-bottom: 2.5rem;">
+        <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; margin-bottom: 2.5rem;">
             <div class="dashboard-card">
                 <span style="font-size: 2.5rem; display: block; margin-bottom: 1rem;">💬</span>
                 <h3 style="font-size: 1.3rem; font-weight: 600; margin-bottom: 0.75rem;">Semantic Chat Console</h3>
@@ -66,7 +91,7 @@
                 <span style="font-size: 2.5rem; display: block; margin-bottom: 1rem;">📂</span>
                 <h3 style="font-size: 1.3rem; font-weight: 600; margin-bottom: 0.75rem;">Document Ingestion Desk</h3>
                 <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1.5rem;">
-                    Drag-and-drop research journals, PDF prescription sheets, or text files to build a local vector index of specialized clinical guidelines.
+                    Drag-and-drop research journals, PDF prescription sheets, or text files to build a local vector index of specialised clinical guidelines.
                 </p>
                 <a href="/upload" style="color: var(--accent-teal); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem;">
                     Upload Files &rarr;
@@ -75,12 +100,23 @@
 
             <div class="dashboard-card">
                 <span style="font-size: 2.5rem; display: block; margin-bottom: 1rem;">📈</span>
-                <h3 style="font-size: 1.3rem; font-weight: 600; margin-bottom: 0.75rem;">Analytics & Audit Logs</h3>
+                <h3 style="font-size: 1.3rem; font-weight: 600; margin-bottom: 0.75rem;">Analytics &amp; Audit Logs</h3>
                 <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1.5rem;">
                     Monitor system health, check total indexed assets, review logged user interactions, and keep track of warning classifications.
                 </p>
                 <a href="/dashboard" style="color: var(--accent-teal); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem;">
                     Open Console &rarr;
+                </a>
+            </div>
+
+            <div class="dashboard-card">
+                <span style="font-size: 2.5rem; display: block; margin-bottom: 1rem;">📄</span>
+                <h3 style="font-size: 1.3rem; font-weight: 600; margin-bottom: 0.75rem;">Health Reports</h3>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1.5rem;">
+                    View your weekly or monthly audit summaries of drug queries, flagged interactions, and personalised clinical health tips.
+                </p>
+                <a href="/reports" style="color: var(--accent-teal); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem;">
+                    View Reports &rarr;
                 </a>
             </div>
         </section>
@@ -89,6 +125,40 @@
     <footer>
         <p>&copy; 2026 MedQuery Healthcare AI. All rights reserved. For clinical reference assistant purposes only.</p>
     </footer>
+
     <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script>
+        // Show Admin link if admin role
+        const role = document.cookie.match(/role=([^;]+)/);
+        // Check via notification API whether admin via session server-side
+        // We expose admin status via a simple check
+        async function checkRole() {
+            try {
+                const res = await fetch('/api/notifications');
+                // If we got 200, the session is valid; admin link handled server-side
+            } catch(e) {}
+        }
+
+        // Load unread notification count
+        async function loadNotifCount() {
+            try {
+                const res = await fetch('/api/notifications');
+                if (!res.ok) return;
+                const data = await res.json();
+                const unread = data.filter(n => !n.is_read).length;
+                const badge = document.getElementById('notif-count');
+                if (unread > 0) {
+                    badge.textContent = unread;
+                    badge.style.display = 'inline-flex';
+                }
+            } catch(e) {}
+        }
+
+        document.getElementById('notif-bell').addEventListener('click', () => {
+            window.location.href = '/profile';
+        });
+
+        loadNotifCount();
+    </script>
 </body>
 </html>

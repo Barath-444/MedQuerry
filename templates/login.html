@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedQuery - Portal Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        if (localStorage.getItem('theme') === 'light') {
+            document.documentElement.classList.add('light-theme');
+        }
+    </script>
+</head>
+<body class="login-body">
+    <!-- Fluid Claymorphic Background blobs -->
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+    <div class="bg-shape shape-3"></div>
+
+    <div class="login-wrapper">
+        <div class="clay-card login-card">
+            <div class="login-header">
+                <div class="logo-container">
+                    <span class="logo-icon">🩺</span>
+                    <span class="logo-brand"><span>Med</span>Query</span>
+                </div>
+                <button id="theme-toggle-btn" class="theme-toggle-btn login-theme-btn" aria-label="Toggle Theme">
+                    <span class="theme-icon">☀️</span>
+                </button>
+            </div>
+            
+            <h2 class="login-title">Welcome Back</h2>
+            <p class="login-subtitle">Access your clinical AI drug assistant console</p>
+
+            {% if error %}
+            <div class="clay-alert warning">
+                <span class="alert-icon">⚠️</span>
+                <span class="alert-text">{{ error }}</span>
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('auth.login') }}" class="login-form">
+                <div class="form-group">
+                    <label class="clay-label" for="username">Username</label>
+                    <input type="text" id="username" name="username" class="clay-input" placeholder="Enter username..." required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label class="clay-label" for="password">Password</label>
+                    <input type="password" id="password" name="password" class="clay-input" placeholder="Enter password..." required>
+                </div>
+                <button type="submit" class="clay-btn login-btn">
+                    <span>Sign In</span>
+                    <span class="btn-arrow">&rarr;</span>
+                </button>
+            </form>
+
+            <div class="clay-tooltip">
+                <span class="tooltip-icon">💡</span>
+                <span class="tooltip-text">Demo: <strong>admin</strong> / <strong>admin123</strong> &nbsp;|&nbsp; <strong>patient1</strong> / <strong>patient123</strong></span>
+            </div>
+            <div style="text-align: center; margin-top: 1.25rem;">
+                <span style="font-size: 0.9rem; color: var(--text-muted);">New to MedQuery?</span>
+                <a href="{{ url_for('auth.signup') }}" style="color: var(--accent-teal); font-weight: 600; text-decoration: none; margin-left: 0.4rem;">Create Account →</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+</html>
